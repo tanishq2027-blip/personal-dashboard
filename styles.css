@@ -1,0 +1,520 @@
+/* ============================================
+   FONTS
+   ============================================ */
+@font-face {
+  font-family: 'Williwaw';
+  src: url('./fonts/Williwaw-Book.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================
+   RESET & BASE
+   ============================================ */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  color: #fff;
+  background: #000;
+  cursor: default;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+/* ============================================
+   BACKGROUND WALLPAPER
+   ============================================ */
+.bg-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 1s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: scale(1.03);
+}
+
+.bg-wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  transition: background 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* When a section is active, blur the background */
+body.section-active .bg-wallpaper {
+  filter: blur(14px) brightness(0.75);
+  transform: scale(1.08);
+}
+
+body.section-active .bg-wallpaper::after {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* ============================================
+   HEADER — Handwriting Animation
+   ============================================ */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  padding: 2rem 0 1rem;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.handwrite {
+  position: relative;
+  display: inline-block;
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+}
+
+/* SVG container — absolute positioned exactly over the hidden text */
+.handwrite-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.handwrite-text,
+.handwrite-filled {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1em;
+  /* Inherits exact parent size */
+  font-weight: 700;
+}
+
+.handwrite-text {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1500;
+  stroke-dashoffset: 1500;
+  /* Draw the stroke in, then fade it out once the fill appears */
+  animation: drawText 2.8s cubic-bezier(0.45, 0, 0.15, 1) 0.3s forwards,
+    fadeOutStroke 0.6s ease 3.2s forwards;
+}
+
+/* Filled text — fades in after stroke completes */
+.handwrite-filled {
+  fill: #fff;
+  opacity: 0;
+  animation: fillReveal 1s ease 2.4s forwards;
+}
+
+@keyframes drawText {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fillReveal {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+/* The stroke fades out (animation defined above) */
+
+@keyframes fadeOutStroke {
+  to {
+    opacity: 0;
+  }
+}
+
+body.section-active .site-header {
+  opacity: 0.3;
+  transform: translateY(-10px);
+}
+
+/* ============================================
+   LEFT BLUR ZONE (backdrop for nav area)
+   ============================================ */
+.nav-blur-zone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 42%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 60%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 60%, rgba(0, 0, 0, 0) 100%);
+  backdrop-filter: blur(6px) saturate(1.2);
+  -webkit-backdrop-filter: blur(6px) saturate(1.2);
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+    backdrop-filter 0.8s ease;
+}
+
+body.section-active .nav-blur-zone {
+  width: 35%;
+  backdrop-filter: blur(10px) saturate(1.3);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+}
+
+/* ============================================
+   VERTICAL NAVIGATION
+   ============================================ */
+.main-nav {
+  position: fixed;
+  left: 10%;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+    left 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Sliding indicator bar */
+.nav-indicator {
+  position: absolute;
+  left: -1.2rem;
+  top: 0;
+  width: 3px;
+  height: 0;
+  background: #fff;
+  border-radius: 2px;
+  opacity: 0;
+  transition: top 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.nav-indicator.active {
+  opacity: 0.85;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.8),
+    0 0 20px rgba(255, 255, 255, 0.4);
+}
+
+body.section-active .main-nav {
+  left: 4%;
+  transform: translateY(-50%) scale(0.92);
+}
+
+/* Nav item — bigger, bolder */
+.nav-item {
+  position: relative;
+  display: block;
+  padding: 0.4rem 0.5rem;
+  /* Reduced padding slightly as we scale */
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: #fff;
+  text-decoration: none;
+  text-transform: uppercase;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transform-origin: left center;
+  /* Use transform instead of font-size to avoid shifting siblings */
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 0.3s ease,
+    filter 0.4s ease,
+    opacity 0.4s ease;
+}
+
+.nav-item:hover {
+  transform: scale(1.15);
+  color: #fff;
+}
+
+/* Blur siblings on hover (except the currently selected one) */
+.main-nav:hover .nav-item:not(:hover):not(.selected) {
+  filter: blur(3px);
+  opacity: 0.25;
+}
+
+/* Selected state */
+.nav-item.selected {
+  color: #fff;
+  transform: scale(1.08);
+}
+
+/* ::before indicator replaced by .nav-indicator element */
+
+body.section-active .main-nav .nav-item:not(.selected) {
+  opacity: 0.3;
+  filter: blur(1px);
+}
+
+/* ============================================
+   CONTENT PANEL
+   ============================================ */
+.content-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 55%;
+  height: 100%;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 6rem 5% 4rem 4%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.15s,
+    transform 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.15s;
+  overflow-y: auto;
+}
+
+body.section-active .content-panel {
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Hide scrollbar but allow scroll */
+.content-panel::-webkit-scrollbar {
+  width: 3px;
+}
+
+.content-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.content-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+
+/* Section blocks */
+.content-section {
+  display: none;
+  max-width: 600px;
+  position: relative;
+}
+
+.content-section.visible {
+  display: block;
+}
+
+/* Animated lines transition removed for instant appearance */
+.content-section .anim-line {
+  opacity: 1;
+  transform: none;
+}
+
+/* Content typography */
+.content-section h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  margin-bottom: 1.8rem;
+  color: #fff;
+  text-transform: uppercase;
+  /* Deep, ethereal white glow */
+  text-shadow: 0 0 15px rgba(255, 255, 255, 0.6),
+    0 0 30px rgba(255, 255, 255, 0.4),
+    0 0 60px rgba(255, 255, 255, 0.2),
+    0 0 100px rgba(255, 255, 255, 0.1);
+  animation: oldBulb 2.5s infinite alternate;
+}
+
+@keyframes oldBulb {
+  0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% {
+    opacity: 1;
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.6),
+                 0 0 30px rgba(255, 255, 255, 0.4),
+                 0 0 60px rgba(255, 255, 255, 0.2),
+                 0 0 100px rgba(255, 255, 255, 0.1);
+  }
+  20%, 21.999%, 63%, 63.999%, 65%, 69.999% {
+    opacity: 0.4;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.2),
+                 0 0 10px rgba(255, 255, 255, 0.1);
+  }
+}
+
+.content-section h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 1rem;
+  margin-top: 2rem;
+}
+
+.content-section p {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 1.2rem;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+
+.content-section ul {
+  list-style: none;
+  padding: 0;
+}
+
+.content-section ul li {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.65);
+  padding: 0.5rem 0;
+  padding-left: 1.4rem;
+  position: relative;
+  letter-spacing: 0.03em;
+  line-height: 1.6;
+}
+
+.content-section ul li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.content-section a {
+  color: #fff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  transition: border-color 0.3s ease;
+  font-weight: 400;
+}
+
+.content-section a:hover {
+  border-color: #fff;
+}
+
+/* Divider */
+.content-section .divider {
+  width: 50px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 2rem 0;
+}
+
+/* ============================================
+   BACKGROUND OVERLAY (click to close)
+   ============================================ */
+.bg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  cursor: default;
+  pointer-events: none;
+}
+
+body.section-active .bg-overlay {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 900px) {
+  .main-nav {
+    left: 8%;
+  }
+
+  body.section-active .main-nav {
+    left: 4%;
+  }
+
+  .content-panel {
+    width: 65%;
+    padding: 6rem 4% 4rem 3%;
+  }
+
+  .nav-blur-zone {
+    width: 35%;
+  }
+
+  .nav-item {
+    font-size: 1.3rem;
+  }
+
+  .nav-item:hover {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .handwrite {
+    font-size: 2.8rem;
+  }
+
+  .main-nav {
+    left: 5%;
+    gap: 0.2rem;
+  }
+
+  .nav-item {
+    font-size: 1.1rem;
+    padding: 0.6rem 0.4rem;
+  }
+
+  .nav-item:hover {
+    font-size: 1.6rem;
+  }
+
+  .content-panel {
+    width: 100%;
+    left: 0;
+    padding: 7rem 6% 3rem;
+    background: rgba(0, 0, 0, 0.85);
+  }
+
+  body.section-active .main-nav {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .nav-blur-zone {
+    display: none;
+  }
+}

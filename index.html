@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Tanishq — Personal Dashboard & Portfolio. Editing, Coding, Home Lab, and more." />
+  <title>TANISHQ — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Background Video -->
+  <video autoplay loop muted playsinline class="bg-wallpaper" id="bg-wallpaper" src="media/live background.mp4"></video>
+
+  <!-- Left-side blur zone -->
+  <div class="nav-blur-zone"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <h1 class="handwrite" id="handwrite-title">
+      <!-- Hidden span gives the h1 its natural responsive size -->
+      <span style="visibility: hidden;">Tanishq</span>
+      <!-- SVG absolute layered with NO viewBox so it perfectly matches CSS pixels -->
+      <svg class="handwrite-svg" aria-hidden="true">
+        <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" class="handwrite-text">Tanishq</text>
+        <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" class="handwrite-filled">Tanishq</text>
+      </svg>
+    </h1>
+  </header>
+
+  <!-- Clickable background overlay (closes sections on click) -->
+  <div class="bg-overlay" id="bg-overlay"></div>
+
+  <!-- Vertical Navigation -->
+  <nav class="main-nav" id="main-nav">
+    <div class="nav-indicator" id="nav-indicator"></div>
+    <button class="nav-item" data-section="about-me">About Me</button>
+    <button class="nav-item" data-section="editing">Editing</button>
+    <button class="nav-item" data-section="coding">Coding</button>
+    <button class="nav-item" data-section="home-lab">Home Lab</button>
+    <button class="nav-item" data-section="instagram">Instagram</button>
+    <button class="nav-item" data-section="hobbies">Hobbies</button>
+  </nav>
+
+  <!-- Content Panel -->
+  <div class="content-panel" id="content-panel">
+
+    <!-- ABOUT ME -->
+    <section class="content-section" id="section-about-me">
+      <h2 class="anim-line">About Me</h2>
+      <div class="divider anim-line"></div>
+      <p class="anim-line">
+        I'm Tanishq — a creator, tinkerer, and explorer at the intersection of technology and art. I build things that bridge the digital and physical worlds.
+      </p>
+      <p class="anim-line">
+        From editing cinematic visuals to architecting home servers, I find joy in the craft of making things work beautifully.
+      </p>
+      <h3 class="anim-line">What Drives Me</h3>
+      <ul>
+        <li class="anim-line">Precision in design and code</li>
+        <li class="anim-line">The philosophy of minimalism</li>
+        <li class="anim-line">Continuous learning and experimentation</li>
+      </ul>
+    </section>
+
+    <!-- EDITING -->
+    <section class="content-section" id="section-editing">
+      <h2 class="anim-line">Editing</h2>
+      <div class="divider anim-line"></div>
+      <p class="anim-line">
+        Video and photo editing is where I translate vision into story. I work with cinematic color grading, motion graphics, and visual effects.
+      </p>
+      <h3 class="anim-line">Tools</h3>
+      <ul>
+        <li class="anim-line">DaVinci Resolve</li>
+        <li class="anim-line">Adobe Premiere Pro</li>
+        <li class="anim-line">After Effects</li>
+        <li class="anim-line">Photoshop & Lightroom</li>
+      </ul>
+      <h3 class="anim-line">Focus Areas</h3>
+      <ul>
+        <li class="anim-line">Cinematic edits & color science</li>
+        <li class="anim-line">Motion design & typography</li>
+        <li class="anim-line">Short-form content creation</li>
+      </ul>
+    </section>
+
+    <!-- CODING -->
+    <section class="content-section" id="section-coding">
+      <h2 class="anim-line">Coding</h2>
+      <div class="divider anim-line"></div>
+      <p class="anim-line">
+        I write code to solve problems and build experiences. From web applications to automation scripts, I enjoy the craft of clean, purposeful engineering.
+      </p>
+      <h3 class="anim-line">Languages & Frameworks</h3>
+      <ul>
+        <li class="anim-line">JavaScript / TypeScript</li>
+        <li class="anim-line">Python</li>
+        <li class="anim-line">HTML & CSS</li>
+        <li class="anim-line">React / Next.js</li>
+        <li class="anim-line">Node.js</li>
+      </ul>
+      <h3 class="anim-line">Interests</h3>
+      <ul>
+        <li class="anim-line">Full-stack web development</li>
+        <li class="anim-line">Automation & scripting</li>
+        <li class="anim-line">UI/UX design engineering</li>
+      </ul>
+    </section>
+
+    <!-- HOME LAB -->
+    <section class="content-section" id="section-home-lab">
+      <h2 class="anim-line">Home Lab</h2>
+      <div class="divider anim-line"></div>
+      <p class="anim-line">
+        My home lab is a playground for self-hosting, networking, and infrastructure experimentation. It's where I learn by building.
+      </p>
+      <h3 class="anim-line">Current Setup</h3>
+      <ul>
+        <li class="anim-line">Proxmox virtualization cluster</li>
+        <li class="anim-line">Docker containers & orchestration</li>
+        <li class="anim-line">Network segmentation & firewalls</li>
+        <li class="anim-line">Media server & NAS storage</li>
+      </ul>
+      <h3 class="anim-line">Goals</h3>
+      <ul>
+        <li class="anim-line">Full self-hosted cloud stack</li>
+        <li class="anim-line">Monitoring & observability</li>
+        <li class="anim-line">Home automation integration</li>
+      </ul>
+    </section>
+
+    <!-- INSTAGRAM -->
+    <section class="content-section" id="section-instagram">
+      <h2 class="anim-line">Instagram</h2>
+      <div class="divider anim-line"></div>
+      <p class="anim-line">
+        My visual journal — a curated feed of moments, edits, and the occasional behind-the-scenes look at projects.
+      </p>
+      <p class="anim-line">
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">@tanishq →</a>
+      </p>
+      <h3 class="anim-line">What You'll Find</h3>
+      <ul>
+        <li class="anim-line">Photography & visual experiments</li>
+        <li class="anim-line">Behind-the-scenes of edits</li>
+        <li class="anim-line">Aesthetic inspiration</li>
+      </ul>
+    </section>
+
+    <!-- HOBBIES -->
+    <section class="content-section" id="section-hobbies">
+      <h2 class="anim-line">Hobbies</h2>
+      <div class="divider anim-line"></div>
+      <p class="anim-line">
+        Beyond screens and code, I find balance in things that ground me and keep the creative fire alive.
+      </p>
+      <ul>
+        <li class="anim-line">Reading manga & philosophy</li>
+        <li class="anim-line">Sketching & visual art</li>
+        <li class="anim-line">Exploring music production</li>
+        <li class="anim-line">Fitness & outdoor adventures</li>
+        <li class="anim-line">Building mechanical keyboards</li>
+      </ul>
+    </section>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
