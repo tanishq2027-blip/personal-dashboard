@@ -202,6 +202,76 @@
     });
   }
 
+  // ── Mobile Scroll Logic ─────────────────────────────
+  function initMobileScroll() {
+    if (window.innerWidth > 600) return;
+
+    // Dynamically calculate blur based on scroll position
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const scrollY = window.scrollY;
+          const maxScroll = window.innerHeight * 0.5; // Reach max blur halfway down the first screen
+          const progress = Math.min(scrollY / maxScroll, 1);
+          
+          const scrollIndicator = document.getElementById('scroll-indicator');
+          if (scrollIndicator) {
+             // Fade out indicator quickly over the first 150px of scroll
+             scrollIndicator.style.opacity = Math.max(1 - (scrollY / 150), 0);
+          }
+          
+          const blurValue = progress * 14; 
+          const brightnessValue = 1 - (progress * 0.25);
+          const scaleValue = 1.03 + (progress * 0.05);
+          
+          bgWallpaper.style.filter = `blur(${blurValue}px) brightness(${brightnessValue})`;
+          bgWallpaper.style.transform = `scale(${scaleValue})`;
+          contentPanel.style.backgroundColor = `rgba(0, 0, 0, ${progress * 0.7})`;
+          
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true }); 
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const section = entry.target;
+          
+          if (!section.classList.contains('scrambled')) {
+            section.classList.add('scrambled', 'scrolled-in');
+            
+            // Stagger 1: Heading
+            const heading = section.querySelector('h2');
+            if (heading) {
+              const h2Scrambler = new TextScrambler(heading);
+              h2Scrambler.scramble();
+            }
+
+            // Stagger 2: Content (delayed)
+            setTimeout(() => {
+              Array.from(section.children).forEach(el => {
+                if (el.tagName.toLowerCase() !== 'h2' && !el.classList.contains('divider')) {
+                  const scrambler = new TextScrambler(el);
+                  scrambler.scramble();
+                }
+              });
+            }, 450); 
+          }
+        }
+      });
+    }, {
+      rootMargin: '0px 0px -25% 0px',
+      threshold: 0
+    });
+
+    sections.forEach(sec => {
+      observer.observe(sec);
+    });
+  }
+
   // ── Event listeners ────────────────────────────────
   function initEvents() {
     // Nav item clicks
@@ -241,9 +311,29 @@
     });
   }
 
+  // ── Header Animation Loop ─────────────────────────────
+  function initHeaderLoop() {
+    const handwrite = document.querySelector('.handwrite');
+    if (!handwrite) return;
+
+    handwrite.classList.add('animate');
+
+    setInterval(() => {
+      // Only loop the animation on mobile screens
+      if (window.innerWidth > 600) return;
+
+      handwrite.classList.remove('animate');
+      // Trigger reflow to restart animation
+      void handwrite.offsetWidth;
+      handwrite.classList.add('animate');
+    }, 10000);
+  }
+
   // ── Initialize ──────────────────────────────────────
   function init() {
     initEvents();
+    initMobileScroll();
+    initHeaderLoop();
   }
 
   // Wait for DOM
