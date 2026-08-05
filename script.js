@@ -46,8 +46,9 @@
 
   // ── Matrix Text Scrambler ───────────────────────────
   class TextScrambler {
-    constructor(element) {
+    constructor(element, durationFactor = 1) {
       this.element = element;
+      this.durationFactor = durationFactor;
       this.chars = '!<>-_\\\\/[]{}—=+*^?#_0123456789';
       this.textNodes = [];
       this.extractTextNodes(this.element);
@@ -85,11 +86,11 @@
             // Generate a new end time only at the start of a word
             if (!inWord) {
               const curve = Math.pow(Math.random(), 1.5); 
-              currentEnd = Math.floor(curve * 40) + 10;
+              currentEnd = Math.floor((curve * 40 + 10) * this.durationFactor);
               inWord = true;
             }
             // All characters in the same word share the same `currentEnd` time
-            item.queue.push({ char, start: 0, end: currentEnd, lastChar: '' });
+            item.queue.push({ char, start: 0, end: currentEnd, lastChar: '', nextUpdateFrame: 0 });
           }
         }
       });
@@ -117,9 +118,14 @@
             if (charData.char === ' ' || charData.char === '\n') {
               nodeText += charData.char;
             } else {
-              // Update the random character every 3 frames
-              if (this.frame % 3 === 0 || !charData.lastChar) {
+              // Dynamic frequency: very fast at start, slowing down drastically towards the end
+              if (this.frame >= charData.nextUpdateFrame || !charData.lastChar) {
                 charData.lastChar = this.randomChar();
+                
+                const charProgress = this.frame / charData.end;
+                // Delay starts at 1 frame (insanely fast) and scales up to ~15 frames (slow chunky glitch)
+                const delay = Math.floor(1 + 14 * Math.pow(charProgress, 2));
+                charData.nextUpdateFrame = this.frame + delay;
               }
               nodeText += charData.lastChar;
             }
@@ -329,11 +335,35 @@
     }, 10000);
   }
 
+  // ── Desktop Nav Glitch Reveal ────────────────────────
+  function initNavGlitch() {
+    if (window.innerWidth <= 600) return;
+
+    // Hide all buttons individually right away to prevent flashing
+    navItems.forEach(item => {
+      item.style.opacity = '0';
+    });
+
+    // Make the container visible so the blur zone / indicator work
+    mainNav.style.opacity = '1'; 
+
+    setTimeout(() => {
+      navItems.forEach((item, index) => {
+        setTimeout(() => {
+          item.style.opacity = '1'; // Reveal right as glitch starts
+          const scrambler = new TextScrambler(item, 3.6); // 3.6 * 50 = ~180 frames (3 seconds)
+          scrambler.scramble();
+        }, index * 250); // Slight stagger
+      });
+    }, 1500);
+  }
+
   // ── Initialize ──────────────────────────────────────
   function init() {
     initEvents();
     initMobileScroll();
     initHeaderLoop();
+    initNavGlitch();
   }
 
   // Wait for DOM
