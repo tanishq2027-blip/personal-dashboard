@@ -58,6 +58,16 @@ body {
 /* ============================================
    BACKGROUND WALLPAPER
    ============================================ */
+@keyframes fadeInBg {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 .bg-wallpaper {
   position: fixed;
   inset: 0;
@@ -68,6 +78,8 @@ body {
   transition: filter 1s cubic-bezier(0.4, 0, 0.2, 1),
     transform 1s cubic-bezier(0.4, 0, 0.2, 1);
   transform: scale(1.03);
+  opacity: 0;
+  animation: fadeInBg 4s ease-in forwards;
 }
 
 .bg-wallpaper::after {
@@ -97,9 +109,11 @@ body.section-active .bg-wallpaper::after {
   right: 0;
   bottom: 0;
   width: 50vw;
-  z-index: 1; /* Above background, below main content */
+  z-index: 1;
+  /* Above background, below main content */
   pointer-events: none;
-  background: transparent; /* No white overlay to preserve deep blacks */
+  background: transparent;
+  /* No white overlay to preserve deep blacks */
   backdrop-filter: brightness(4) saturate(2) contrast(1.5);
   -webkit-backdrop-filter: brightness(4) saturate(2) contrast(1.5);
   -webkit-mask-image: linear-gradient(to right, transparent 0%, black 100%);
@@ -350,15 +364,17 @@ body.section-active .main-nav .nav-item:not(.selected) {
    ============================================ */
 .content-panel {
   position: fixed;
-  top: 0;
-  right: 0;
-  width: 65%;
-  height: 100%;
+  top: 12vh;
+  bottom: 12vh;
+  right: 2vw;
+  width: 75vw;
+  max-width: 1400px;
+  height: 76vh;
   z-index: 40;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
-  padding: 6rem 5% 4rem 2%;
+  padding: 0 0 2rem 2rem;
   pointer-events: none;
   opacity: 0;
   transform: translateX(40px);
@@ -375,18 +391,9 @@ body.section-active .content-panel {
   transform: translateX(0);
 }
 
-/* Hide scrollbar but allow scroll */
+/* Hide scrollbar completely but allow scroll */
 .content-panel::-webkit-scrollbar {
-  width: 3px;
-}
-
-.content-panel::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.content-panel::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 3px;
+  display: none;
 }
 
 /* Mouse-Following Universal Hoverboard Magnifier */
@@ -441,14 +448,16 @@ body.section-active .content-panel {
 
 .hoverboard-content {
   position: fixed;
-  top: 0;
-  right: 0;
-  width: 65%;
-  height: 100%;
+  top: 12vh;
+  bottom: 12vh;
+  right: 2vw;
+  width: 75vw;
+  max-width: 1400px;
+  height: 76vh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
-  padding: 6rem 5% 4rem 2%;
+  padding: 0 0 2rem 2rem;
   overflow-y: hidden;
   mix-blend-mode: difference;
   pointer-events: none;
@@ -489,6 +498,31 @@ body.hide-cursor * {
 }
 
 /* Content typography */
+@keyframes textFlicker {
+
+  0%,
+  18%,
+  22%,
+  25%,
+  53%,
+  57%,
+  100% {
+    opacity: 1;
+    text-shadow:
+      0 0 4px rgba(255, 255, 255, 0.8),
+      0 0 11px rgba(255, 255, 255, 0.6),
+      0 0 19px rgba(255, 255, 255, 0.4),
+      0 0 40px rgba(255, 255, 255, 0.2);
+  }
+
+  20%,
+  24%,
+  55% {
+    opacity: 0.3;
+    text-shadow: none;
+  }
+}
+
 .content-section h2 {
   font-family: 'Space Grotesk', sans-serif;
   font-size: clamp(2rem, 4vw, 3rem);
@@ -497,6 +531,7 @@ body.hide-cursor * {
   margin-bottom: 1.8rem;
   color: #fff;
   text-transform: uppercase;
+  animation: textFlicker 1.2s infinite;
 }
 
 .content-section h3 {
@@ -512,13 +547,19 @@ body.hide-cursor * {
 
 
 
+.content-section {
+  width: 100%;
+  max-width: 1200px;
+  margin: auto 0;
+}
+
 .content-section p {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.55rem;
-  line-height: 1.85;
-  color: #fff;
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.9);
   margin-bottom: 1.2rem;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.02em;
 }
 
@@ -529,9 +570,9 @@ body.hide-cursor * {
 
 .content-section ul li {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.48rem;
-  font-weight: 500;
-  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.9);
   padding: 0.5rem 0;
   padding-left: 1.4rem;
   position: relative;
@@ -611,7 +652,9 @@ body.section-active .bg-overlay {
   opacity: 1;
 }
 
-.mute-btn, .play-btn {
+.mute-btn,
+.play-btn,
+.playlist-btn {
   background: none;
   border: none;
   color: rgba(255, 255, 255, 0.7);
@@ -623,7 +666,74 @@ body.section-active .bg-overlay {
   transition: color 0.2s ease, transform 0.2s ease;
 }
 
-.mute-btn:hover, .play-btn:hover {
+.mute-btn:hover,
+.play-btn:hover,
+.playlist-btn:hover,
+.playlist-btn.active {
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.playlist-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.playlist-dropup {
+  position: absolute;
+  bottom: 180%;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 0.5rem 0;
+  min-width: 180px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 50;
+}
+
+.playlist-wrapper.open .playlist-dropup {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.playlist-dropup ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.playlist-dropup li {
+  padding: 0.5rem 1rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+
+.playlist-dropup li:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.playlist-dropup li.active {
+  color: #fff;
+  font-weight: 500;
+}
+
+.playlist-dropup li.active::before {
+  content: '▶ ';
+  font-size: 0.7rem;
+}
   color: #fff;
   transform: scale(1.1);
 }

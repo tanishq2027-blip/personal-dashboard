@@ -580,6 +580,37 @@
     const timeTotal = document.getElementById('time-total');
 
     if (!bgMusic || !muteBtn || !volumeSlider) return;
+
+    // Pick random track on load
+    const plItems = document.querySelectorAll('#playlist-list li');
+    if (plItems.length > 0) {
+      const randomIndex = Math.floor(Math.random() * plItems.length);
+      const randomItem = plItems[randomIndex];
+      
+      plItems.forEach(li => li.classList.remove('active'));
+      randomItem.classList.add('active');
+      
+      const newSrc = randomItem.getAttribute('data-src');
+      if (newSrc) {
+        bgMusic.src = newSrc;
+      }
+    }
+
+    // Auto-play workaround for browser policies
+    let hasInteracted = false;
+    const initialPlay = () => {
+      if (!hasInteracted && bgMusic.paused) {
+        hasInteracted = true;
+        bgMusic.play().catch(e => console.log('Autoplay blocked:', e));
+      }
+      document.removeEventListener('click', initialPlay);
+      document.removeEventListener('keydown', initialPlay);
+    };
+    document.addEventListener('click', initialPlay);
+    document.addEventListener('keydown', initialPlay);
+    
+    // Attempt immediate play
+    bgMusic.play().catch(e => console.log('Initial autoplay blocked by browser'));
     
     function formatTime(seconds) {
       if (isNaN(seconds)) return "0:00";
@@ -700,6 +731,44 @@
 
     volumeSlider.addEventListener('click', (e) => e.stopPropagation());
     
+    // Playlist logic
+    const playlistBtn = document.getElementById('playlist-btn');
+    const playlistWrapper = document.querySelector('.playlist-wrapper');
+    const playlistItems = document.querySelectorAll('#playlist-list li');
+
+    if (playlistBtn && playlistWrapper) {
+      playlistBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playlistWrapper.classList.toggle('open');
+        playlistBtn.classList.toggle('active');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!playlistWrapper.contains(e.target)) {
+          playlistWrapper.classList.remove('open');
+          playlistBtn.classList.remove('active');
+        }
+      });
+      
+      playlistItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          playlistItems.forEach(li => li.classList.remove('active'));
+          item.classList.add('active');
+          const newSrc = item.getAttribute('data-src');
+          if (newSrc && bgMusic.src.indexOf(newSrc) === -1) {
+            const isPlaying = !bgMusic.paused;
+            bgMusic.src = newSrc;
+            if (isPlaying) {
+              bgMusic.play().catch(err => console.log('Autoplay blocked:', err));
+            }
+            playlistWrapper.classList.remove('open');
+            playlistBtn.classList.remove('active');
+          }
+        });
+      });
+    }
+
     updateIcons();
   }
 
