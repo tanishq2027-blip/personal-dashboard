@@ -189,6 +189,10 @@
     const target = document.getElementById(`section-${sectionId}`);
     if (target) {
       target.classList.add('visible');
+      const hoverboardContent = document.getElementById('hoverboard-content');
+      if (hoverboardContent) {
+        hoverboardContent.innerHTML = target.outerHTML;
+      }
       const textScrambler = new TextScrambler(target);
       textScrambler.scramble();
     }
@@ -198,6 +202,16 @@
     activeSection = null;
     body.classList.remove('section-active');
     hideIndicator();
+
+    const hoverboard = document.getElementById('hoverboard');
+    if (hoverboard) {
+      hoverboard.classList.remove('active');
+    }
+
+    const hoverboardContent = document.getElementById('hoverboard-content');
+    if (hoverboardContent) {
+      hoverboardContent.innerHTML = '';
+    }
 
     navItems.forEach((item) => {
       item.classList.remove('selected');
@@ -280,6 +294,110 @@
 
   // ── Event listeners ────────────────────────────────
   function initEvents() {
+    // Start background music seamlessly on first click (to bypass browser autoplay block)
+    const bgMusic = document.getElementById('bg-music');
+    let musicStarted = false;
+    
+    // Audio Context vars for beat visualizer
+    let audioCtx;
+    let analyser;
+    let dataArray;
+    const beatVisualizer = document.getElementById('beat-visualizer');
+
+    function startBeatVisualizer() {
+      if (!beatVisualizer) return;
+      
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      
+      audioCtx = new AudioContext();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024; // High resolution to isolate frequencies
+      analyser.smoothingTimeConstant = 0.1; // Extremely low smoothing for razor-sharp, instant drops
+      
+      const source = audioCtx.createMediaElementSource(bgMusic);
+      
+      // Decouple the volume control from the HTML element to prevent browsers from scaling the analyser data
+      window.audioGainNode = audioCtx.createGain();
+      
+      source.connect(analyser);
+      analyser.connect(window.audioGainNode);
+      window.audioGainNode.connect(audioCtx.destination);
+      
+      // Sync the gain node with current slider and force native audio to 100%
+      const volumeSlider = document.getElementById('volume-slider');
+      const val = volumeSlider ? parseFloat(volumeSlider.value) : 0.35;
+      window.audioGainNode.gain.value = Math.pow(val, 2);
+      bgMusic.volume = 1; // Analyser will always get 100% signal
+      
+      const bufferLength = analyser.frequencyBinCount;
+      dataArray = new Uint8Array(bufferLength);
+      
+      function renderFrame() {
+        requestAnimationFrame(renderFrame);
+        
+        const currentVol = window.audioGainNode ? window.audioGainNode.gain.value : bgMusic.volume;
+        if (currentVol === 0 || bgMusic.paused) {
+          beatVisualizer.style.opacity = 0;
+          return; // The next frame is already requested above, so it won't die
+        }
+        
+        analyser.getByteFrequencyData(dataArray);
+        
+        // Calculate bin size based on sample rate (usually 44100)
+        const audioSampleRate = audioCtx.sampleRate || 44100;
+        const binSize = (audioSampleRate / 2) / analyser.frequencyBinCount;
+        
+        // The user requested hi-hat frequencies only: 3kHz - 20kHz
+        const minFreq = 3000;
+        const maxFreq = 20000;
+        const minBin = Math.max(0, Math.floor(minFreq / binSize));
+        const maxBin = Math.min(analyser.frequencyBinCount - 1, Math.floor(maxFreq / binSize));
+        
+        // Find the absolute maximum amplitude
+        let maxVal = 0;
+        for (let i = minBin; i <= maxBin; i++) {
+          if (dataArray[i] > maxVal) {
+            maxVal = dataArray[i];
+          }
+        }
+        
+        // Lowered threshold to 130 because high frequencies (3kHz+) inherently contain much less raw energy than bass.
+        // Even at full volume, hi-hats rarely hit 200+ like kick drums do.
+        let normalized = (maxVal - 130) / (255 - 130);
+        if (normalized < 0) normalized = 0;
+        if (normalized > 1) normalized = 1;
+        
+        // Extremely steep curve so that it's pitch black unless it's a perfect peak hit
+        let flashIntensity = Math.pow(normalized, 5);
+        
+        // The visualizer flashes at full intensity regardless of the volume slider,
+        // it only stops completely if the volume is muted or paused (handled at top of loop).
+        beatVisualizer.style.opacity = flashIntensity;
+      }
+      
+      renderFrame();
+    }
+
+    window.addEventListener('click', () => {
+      if (!musicStarted && bgMusic) {
+        const volumeSlider = document.getElementById('volume-slider');
+        const sliderVal = volumeSlider ? parseFloat(volumeSlider.value) : 0.35;
+        bgMusic.volume = Math.pow(sliderVal, 2);
+        
+        try {
+          startBeatVisualizer();
+        } catch (e) {
+          console.error("Beat visualizer failed to start:", e);
+        }
+        
+        bgMusic.play().catch(e => console.log("Autoplay blocked:", e));
+        musicStarted = true;
+      } else if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    });
+
     // Nav item clicks
     navItems.forEach((item) => {
       item.addEventListener('click', (e) => {
@@ -358,12 +476,241 @@
     }, 1500);
   }
 
+  // ── Mouse-Following Hoverboard ──────────────────────
+  function initHoverboard() {
+    const hoverboard = document.getElementById('hoverboard');
+    const hoverboardInner = document.getElementById('hoverboard-inner');
+    const hoverboardVideo = document.getElementById('hoverboard-video');
+    if (!hoverboard) return;
+
+    let mouseX = window.innerWidth * 0.6;
+    let mouseY = window.innerHeight * 0.5;
+    let targetX = mouseX;
+    let targetY = mouseY;
+    let isTracking = false;
+    let animFrame = null;
+
+    function render() {
+      // Calculate velocity for spring tilt physics
+      const vx = (targetX - mouseX) * 0.65;
+      const vy = (targetY - mouseY) * 0.65;
+
+      mouseX += vx;
+      mouseY += vy;
+
+      // Subtle tilt & stretch inertia (less "movy")
+      const tilt = Math.min(Math.max(vx * 0.08, -4), 4);
+      const stretch = 1 + Math.min(Math.abs(vx) * 0.001, 0.02);
+
+      // Loupe becomes the cursor: anchor exactly at mouse coordinates
+      hoverboard.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) rotate(${tilt}deg) scale(${stretch})`;
+
+      // Optics Math: Map exact cursor target (mouseX, mouseY) into center of loupe (95, 40) at 1.35x magnification
+      if (hoverboardInner) {
+        if (hoverboardVideo && bgWallpaper && Math.abs(hoverboardVideo.currentTime - bgWallpaper.currentTime) > 0.1) {
+          hoverboardVideo.currentTime = bgWallpaper.currentTime;
+        }
+
+        const contentPanel = document.querySelector('.content-panel');
+        const hoverboardContent = document.getElementById('hoverboard-content');
+        if (contentPanel && hoverboardContent) {
+          hoverboardContent.scrollTop = contentPanel.scrollTop;
+        }
+
+        const scale = 1.35;
+        const offsetX = -mouseX * scale + 95;
+        const offsetY = -mouseY * scale + 40;
+        hoverboardInner.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
+      }
+
+      if (isTracking && activeSection) {
+        animFrame = requestAnimationFrame(render);
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+
+      // Only activate hoverboard when directly hovering over the text content itself
+      if (activeSection && e.target.closest('.content-section')) {
+        if (!isTracking) {
+          isTracking = true;
+          mouseX = targetX;
+          mouseY = targetY;
+          // Refresh cloned text content for active section
+          const target = document.getElementById(`section-${activeSection}`);
+          const hoverboardContent = document.getElementById('hoverboard-content');
+          if (target && hoverboardContent) {
+            hoverboardContent.innerHTML = target.outerHTML;
+          }
+          hoverboard.classList.add('active');
+          document.body.classList.add('hide-cursor');
+          if (hoverboardVideo && bgWallpaper) {
+            hoverboardVideo.currentTime = bgWallpaper.currentTime;
+          }
+          if (!animFrame) {
+            animFrame = requestAnimationFrame(render);
+          }
+        }
+      } else {
+        if (isTracking) {
+          isTracking = false;
+          hoverboard.classList.remove('active');
+          document.body.classList.remove('hide-cursor');
+          animFrame = null;
+        }
+      }
+    }, { passive: true });
+  }
+
+  // ── Music Player ────────────────────────────────────
+  function initMusicPlayer() {
+    const bgMusic = document.getElementById('bg-music');
+    const muteBtn = document.getElementById('mute-btn');
+    const playBtn = document.getElementById('play-btn');
+    const volumeSlider = document.getElementById('volume-slider');
+    const iconMuted = document.querySelector('.icon-muted');
+    const iconUnmuted = document.querySelector('.icon-unmuted');
+    const iconPlay = document.querySelector('.icon-play');
+    const iconPause = document.querySelector('.icon-pause');
+    
+    const playbackSlider = document.getElementById('playback-slider');
+    const timeCurrent = document.getElementById('time-current');
+    const timeTotal = document.getElementById('time-total');
+
+    if (!bgMusic || !muteBtn || !volumeSlider) return;
+    
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return "0:00";
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    if (bgMusic.readyState >= 1) {
+      playbackSlider.max = bgMusic.duration;
+      timeTotal.textContent = formatTime(bgMusic.duration);
+    }
+    bgMusic.addEventListener('loadedmetadata', () => {
+      playbackSlider.max = bgMusic.duration;
+      timeTotal.textContent = formatTime(bgMusic.duration);
+    });
+
+    let isSeeking = false;
+    playbackSlider.addEventListener('mousedown', () => isSeeking = true);
+    playbackSlider.addEventListener('touchstart', () => isSeeking = true, {passive: true});
+    playbackSlider.addEventListener('mouseup', () => isSeeking = false);
+    playbackSlider.addEventListener('touchend', () => isSeeking = false);
+
+    playbackSlider.addEventListener('input', (e) => {
+      e.stopPropagation();
+      timeCurrent.textContent = formatTime(e.target.value);
+      bgMusic.currentTime = e.target.value;
+    });
+    playbackSlider.addEventListener('click', (e) => e.stopPropagation());
+
+    bgMusic.addEventListener('timeupdate', () => {
+      if (!isSeeking) {
+        playbackSlider.value = bgMusic.currentTime;
+        timeCurrent.textContent = formatTime(bgMusic.currentTime);
+      }
+    });
+
+    let isMuted = false;
+    let previousSliderValue = parseFloat(volumeSlider.value) || 0.35;
+    
+    // Set initial volume
+    bgMusic.volume = Math.pow(previousSliderValue, 2);
+    
+    if (playBtn) {
+      playBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (bgMusic.paused) {
+          bgMusic.play();
+        } else {
+          bgMusic.pause();
+        }
+      });
+      
+      bgMusic.addEventListener('play', () => {
+        if (iconPlay) iconPlay.style.display = 'none';
+        if (iconPause) iconPause.style.display = 'block';
+      });
+      
+      bgMusic.addEventListener('pause', () => {
+        if (iconPlay) iconPlay.style.display = 'block';
+        if (iconPause) iconPause.style.display = 'none';
+      });
+    }
+
+    function updateIcons() {
+      const currentVol = window.audioGainNode ? window.audioGainNode.gain.value : bgMusic.volume;
+      if (currentVol === 0 || isMuted) {
+        iconMuted.style.display = 'block';
+        iconUnmuted.style.display = 'none';
+      } else {
+        iconMuted.style.display = 'none';
+        iconUnmuted.style.display = 'block';
+      }
+    }
+
+    muteBtn.addEventListener('click', () => {
+      if (isMuted) {
+        let vol = Math.pow(previousSliderValue, 2);
+        if (window.audioGainNode) {
+          window.audioGainNode.gain.value = vol;
+          bgMusic.volume = 1;
+        } else {
+          bgMusic.volume = vol;
+        }
+        volumeSlider.value = previousSliderValue;
+        isMuted = false;
+      } else {
+        if (window.audioGainNode) {
+          window.audioGainNode.gain.value = 0;
+          bgMusic.volume = 1;
+        } else {
+          bgMusic.volume = 0;
+        }
+        volumeSlider.value = 0;
+        isMuted = true;
+      }
+      updateIcons();
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+      e.stopPropagation();
+      const val = parseFloat(e.target.value);
+      const vol = Math.pow(val, 2);
+      
+      if (window.audioGainNode) {
+        window.audioGainNode.gain.value = vol;
+        bgMusic.volume = 1;
+      } else {
+        bgMusic.volume = vol;
+      }
+      
+      isMuted = val === 0;
+      if (!isMuted) {
+        previousSliderValue = val;
+      }
+      updateIcons();
+    });
+
+    volumeSlider.addEventListener('click', (e) => e.stopPropagation());
+    
+    updateIcons();
+  }
+
   // ── Initialize ──────────────────────────────────────
   function init() {
     initEvents();
     initMobileScroll();
     initHeaderLoop();
     initNavGlitch();
+    initHoverboard();
+    initMusicPlayer();
   }
 
   // Wait for DOM
