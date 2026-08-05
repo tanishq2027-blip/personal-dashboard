@@ -85,7 +85,7 @@
             // Generate a new end time only at the start of a word
             if (!inWord) {
               const curve = Math.pow(Math.random(), 1.5); 
-              currentEnd = Math.floor(curve * 120) + 20;
+              currentEnd = Math.floor(curve * 40) + 10;
               inWord = true;
             }
             // All characters in the same word share the same `currentEnd` time
@@ -117,8 +117,8 @@
             if (charData.char === ' ' || charData.char === '\n') {
               nodeText += charData.char;
             } else {
-              // Update the random character every 6 frames
-              if (this.frame % 6 === 0 || !charData.lastChar) {
+              // Update the random character every 3 frames
+              if (this.frame % 3 === 0 || !charData.lastChar) {
                 charData.lastChar = this.randomChar();
               }
               nodeText += charData.lastChar;
