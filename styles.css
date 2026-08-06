@@ -898,50 +898,95 @@ body.section-active .bg-overlay {
     font-size: 5.2rem;
   }
 
-  .scroll-indicator {
-    display: block;
-    position: fixed;
-    bottom: 3rem;
-    left: 50%;
-    transform: translateX(-50%);
-    color: rgba(255, 255, 255, 0.7);
-    z-index: 50;
-    pointer-events: none;
-    animation: bounce 2s infinite ease-in-out;
-    transition: opacity 0.5s ease;
+  .scroll-indicator,
+  .nav-blur-zone,
+  #bg-overlay,
+  .music-player,
+  .hoverboard {
+    display: none !important;
   }
 
-  .main-nav,
-  .nav-blur-zone,
-  #bg-overlay {
+  .main-nav {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 50%;
+    left: 8%;
+    width: auto;
+    transform: translateY(-50%) !important;
+    overflow-x: visible;
+    padding: 0;
+    gap: 0.5rem;
+    z-index: 100;
+    opacity: 1 !important;
+    mix-blend-mode: difference;
+  }
+
+  body.section-active .main-nav {
+    flex-direction: row;
+    top: 9.5rem;
+    left: 0;
+    width: 100%;
+    transform: none !important;
+    overflow-x: auto;
+    padding: 0 6%;
+    gap: 1.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  body.section-active .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-indicator {
     display: none !important;
+  }
+
+  .nav-item {
+    font-size: 1.6rem;
+    padding: 0.4rem 0.5rem;
+    white-space: nowrap;
+    opacity: 1 !important;
+    filter: none !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.16em !important;
+    border: none;
+    text-align: left;
+  }
+
+  body.section-active .nav-item {
+    font-size: 1.1rem;
+    padding: 0.5rem 0;
+    font-weight: 500 !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  body.section-active .nav-item.selected {
+    transform: none !important;
+    border-bottom: 2px solid #fff;
   }
 
   .content-panel {
     width: 100%;
-    height: auto;
-    position: relative;
-    padding: 12rem 6% 4rem;
-    background: rgba(0, 0, 0, 0.7);
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
+    height: calc(100vh - 14rem);
+    position: fixed;
+    top: 14rem;
+    left: 0;
+    padding: 0 6% 4rem;
+    background: transparent;
+    opacity: 0;
+    pointer-events: none;
     mix-blend-mode: normal;
-    /* Disable difference on mobile so the black background works */
-    overflow: visible;
+    overflow-y: auto;
+  }
+  
+  body.section-active .content-panel {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none !important;
   }
 
   .content-section {
-    display: block;
-    margin-bottom: 5rem;
-    opacity: 0;
-    /* Hidden initially for scroll reveal */
-    transform: translateY(20px);
-    transition: opacity 0.4s ease, transform 0.4s ease;
-  }
-
-  .content-section.scrolled-in {
-    opacity: 1;
-    transform: none;
+    max-width: 100%;
   }
 }

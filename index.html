@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Tanishq — Personal Dashboard & Portfolio. Editing, Coding, Home Lab, and more." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self'; script-src 'self' 'unsafe-inline';" />
   <title>TANISHQ — Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,7 +14,7 @@
 <body>
 
   <!-- Background Video & Audio -->
-  <video autoplay loop muted playsinline class="bg-wallpaper" id="bg-wallpaper" src="media/live background.mp4"></video>
+  <video autoplay muted playsinline class="bg-wallpaper" id="bg-wallpaper" src="media/live background.mp4"></video>
   <audio autoplay loop id="bg-music" src="media/Metro Boomin, The Weeknd, 21 Savage - Creepin' [Official Instrumental].mp3"></audio>
   
   <div class="beat-visualizer" id="beat-visualizer"></div>
@@ -249,6 +250,6 @@
 
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
