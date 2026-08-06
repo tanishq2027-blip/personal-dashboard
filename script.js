@@ -412,13 +412,17 @@
       if (iconUnmuted) iconUnmuted.style.display = muted ? 'none' : 'block';
     }
 
+    initVisualizer() {
+      this._startBeatVisualizer();
+      if (this.audioCtx && this.audioCtx.state === 'suspended') {
+        this.audioCtx.resume();
+      }
+    }
+
     _bindEvents() {
       // Init beat visualizer on first interaction
       const initAudioContext = () => {
-        this._startBeatVisualizer();
-        if (this.audioCtx && this.audioCtx.state === 'suspended') {
-          this.audioCtx.resume();
-        }
+        this.initVisualizer();
         document.removeEventListener('click', initAudioContext);
         document.removeEventListener('keydown', initAudioContext);
       };
@@ -795,6 +799,7 @@
         e.stopPropagation();
         swapElements(musicPrompt, musicControls);
         setTimeout(() => playerContainer.classList.remove('has-prompt'), 300);
+        player.initVisualizer(); // Explicitly init visualizer here since stopPropagation blocked the global listener
         bgMusic.play().catch(() => {});
       });
 
