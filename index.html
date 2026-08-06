@@ -15,7 +15,7 @@
 
   <!-- Background Video & Audio -->
   <video autoplay muted playsinline class="bg-wallpaper" id="bg-wallpaper" src="media/live background.mp4"></video>
-  <audio autoplay loop id="bg-music" src="media/Metro Boomin, The Weeknd, 21 Savage - Creepin' [Official Instrumental].mp3"></audio>
+  <audio loop id="bg-music" src="media/Metro Boomin, The Weeknd, 21 Savage - Creepin' [Official Instrumental].mp3"></audio>
   
   <div class="beat-visualizer" id="beat-visualizer"></div>
 
@@ -55,61 +55,73 @@
   </div>
 
   <!-- Music Player -->
-  <div class="music-player" id="music-player">
-    <button class="play-btn" id="play-btn" aria-label="Play/Pause">
-      <!-- Play SVG -->
-      <svg class="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-      </svg>
-      <!-- Pause SVG -->
-      <svg class="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-        <rect x="6" y="4" width="4" height="16"></rect>
-        <rect x="14" y="4" width="4" height="16"></rect>
-      </svg>
-    </button>
+  <div class="music-player has-prompt" id="music-player">
+    <div class="music-prompt" id="music-prompt">
+      <span class="music-prompt-text">Do you want to enjoy with music?</span>
+      <button class="music-btn-yes" id="btn-music-yes">Yes</button>
+      <button class="music-btn-no" id="btn-music-no">I am a normie</button>
+    </div>
     
-    <div class="playlist-wrapper">
-      <button class="playlist-btn" id="playlist-btn" aria-label="Playlist">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="8" y1="6" x2="21" y2="6"></line>
-          <line x1="8" y1="12" x2="21" y2="12"></line>
-          <line x1="8" y1="18" x2="21" y2="18"></line>
-          <line x1="3" y1="6" x2="3.01" y2="6"></line>
-          <line x1="3" y1="12" x2="3.01" y2="12"></line>
-          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+    <div class="music-message" id="music-message" style="display: none;">
+      weird human being detected
+    </div>
+    
+    <div class="music-controls" id="music-controls" style="display: none;">
+      <button class="play-btn" id="play-btn" aria-label="Play/Pause">
+        <!-- Play SVG -->
+        <svg class="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <!-- Pause SVG -->
+        <svg class="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+          <rect x="6" y="4" width="4" height="16"></rect>
+          <rect x="14" y="4" width="4" height="16"></rect>
         </svg>
       </button>
-      <div class="playlist-dropup" id="playlist-dropup">
-        <ul id="playlist-list">
-          <li data-src="media/Metro Boomin, The Weeknd, 21 Savage - Creepin' [Official Instrumental].mp3" class="active">Creepin'</li>
-          <li data-src="media/Metro Boomin - Too Many Nights [Instrumental].mp3">Too Many Nights</li>
-          <li data-src="media/Timeless (Instrumental).mp3">Timeless</li>
-        </ul>
+      
+      <div class="playlist-wrapper">
+        <button class="playlist-btn" id="playlist-btn" aria-label="Playlist">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+        </button>
+        <div class="playlist-dropup" id="playlist-dropup">
+          <ul id="playlist-list">
+            <li data-src="media/Metro Boomin, The Weeknd, 21 Savage - Creepin' [Official Instrumental].mp3" class="active">Creepin'</li>
+            <li data-src="media/Metro Boomin - Too Many Nights [Instrumental].mp3">Too Many Nights</li>
+            <li data-src="media/Timeless (Instrumental).mp3">Timeless</li>
+          </ul>
+        </div>
       </div>
-    </div>
 
-    <button class="mute-btn" id="mute-btn" aria-label="Mute/Unmute">
-      <!-- Volume High SVG -->
-      <svg class="icon-unmuted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-      </svg>
-      <!-- Volume Muted SVG -->
-      <svg class="icon-muted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-        <line x1="23" y1="9" x2="17" y2="15"></line>
-        <line x1="17" y1="9" x2="23" y2="15"></line>
-      </svg>
-    </button>
-    
-    <div class="playback-container">
-      <span class="time-current" id="time-current">0:00</span>
-      <input type="range" class="playback-slider" id="playback-slider" min="0" max="100" step="0.1" value="0">
-      <span class="time-total" id="time-total">0:00</span>
-    </div>
+      <button class="mute-btn" id="mute-btn" aria-label="Mute/Unmute">
+        <!-- Volume High SVG -->
+        <svg class="icon-unmuted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <!-- Volume Muted SVG -->
+        <svg class="icon-muted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      
+      <div class="playback-container">
+        <span class="time-current" id="time-current">0:00</span>
+        <input type="range" class="playback-slider" id="playback-slider" min="0" max="100" step="0.1" value="0">
+        <span class="time-total" id="time-total">0:00</span>
+      </div>
 
-    <div class="volume-slider-container">
-      <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.01" value="0.35">
+      <div class="volume-slider-container">
+        <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.01" value="0.35">
+      </div>
     </div>
   </div>
 
@@ -118,7 +130,7 @@
     <div class="nav-indicator" id="nav-indicator"></div>
     <button class="nav-item" data-section="about-me">About Me</button>
     <button class="nav-item" data-section="editing">Editing</button>
-    <button class="nav-item" data-section="coding">Coding</button>
+    <button class="nav-item" data-section="coding">Vibe Coding</button>
     <button class="nav-item" data-section="socials">Socials</button>
     <button class="nav-item" data-section="hobbies">Hobbies</button>
   </nav>
@@ -182,24 +194,29 @@
 
     <!-- CODING -->
     <section class="content-section" id="section-coding">
-      <h2 class="anim-line">Coding</h2>
+      <h2 class="anim-line">Vibe Coding</h2>
       <div class="divider anim-line"></div>
-      <p class="anim-line">
-        I write code to solve problems and build experiences. From web applications to automation scripts, I enjoy the craft of clean, purposeful engineering.
-      </p>
-      <h3 class="anim-line">Languages & Frameworks</h3>
+      
+      <p class="anim-line">I don't write code the traditional way.</p>
+      <p class="anim-line">I vibe code.</p>
+      <p class="anim-line">An idea shows up at 2 AM, I open my editor, summon an unhealthy amount of AI, and somehow wake up with a working product. It's chaotic, occasionally held together by hope, but it works.</p>
+      <p class="anim-line">I care less about memorizing syntax and more about building things people genuinely enjoy using. Every project is an experiment. Every bug is a plot twist. Every finished product is proof that curiosity usually wins.</p>
+      
+      <h3 class="anim-line">My Stack (or, the cast of today's episode)</h3>
       <ul>
-        <li class="anim-line">JavaScript / TypeScript</li>
-        <li class="anim-line">Python</li>
-        <li class="anim-line">HTML & CSS</li>
-        <li class="anim-line">React / Next.js</li>
-        <li class="anim-line">Node.js</li>
+        <li class="anim-line">🤖 Local AI Models</li>
+        <li class="anim-line">💬 ChatGPT</li>
+        <li class="anim-line">🧠 Claude</li>
+        <li class="anim-line">✨ Gemini</li>
       </ul>
-      <h3 class="anim-line">Interests</h3>
+      
+      <h3 class="anim-line">Things I Love Building</h3>
       <ul>
-        <li class="anim-line">Full-stack web development</li>
-        <li class="anim-line">Automation & scripting</li>
-        <li class="anim-line">UI/UX design engineering</li>
+        <li class="anim-line">Beautiful web experiences</li>
+        <li class="anim-line">Self-hosted projects & digital homelabs</li>
+        <li class="anim-line">Media and entertainment experiences</li>
+        <li class="anim-line">Weird ideas that somehow become real</li>
+        <li class="anim-line">Anything that makes someone's day just a little easier</li>
       </ul>
     </section>
 
@@ -207,17 +224,21 @@
     <section class="content-section" id="section-socials">
       <h2 class="anim-line">Socials</h2>
       <div class="divider anim-line"></div>
-      <p class="anim-line">
-        My visual journal — a curated feed of moments, edits, and the occasional behind-the-scenes look at projects.
-      </p>
-      <p class="anim-line">
-        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">@tanishq →</a>
-      </p>
-      <h3 class="anim-line">What You'll Find</h3>
+      
+      <p class="anim-line">Every creator leaves a trail.</p>
+      
+      <p class="anim-line">Mine is scattered across the internet, from cinematic edits and experiments to projects I'm building and ideas I'm chasing. If you'd like to see what I'm creating, or simply follow the journey, you'll find me below.</p>
+      
+      <p class="anim-line">🎬 My cinematic edits and creative work live on Instagram. Everything else is where I build, learn, and occasionally break things in the name of curiosity.</p>
+      
+      <h3 class="anim-line">Find Me</h3>
       <ul>
-        <li class="anim-line">Photography & visual experiments</li>
-        <li class="anim-line">Behind-the-scenes of edits</li>
-        <li class="anim-line">Aesthetic inspiration</li>
+        <li class="anim-line"><a href="https://www.instagram.com/cine_ishq?igsh=dGlibXluN2hieWxu" target="_blank" rel="noopener noreferrer">📸 Instagram</a></li>
+        <li class="anim-line"><a href="https://github.com/tanishq2027-blip" target="_blank" rel="noopener noreferrer">💻 GitHub</a></li>
+        <li class="anim-line"><a href="https://www.linkedin.com/in/tanishq-bokade-46a514400?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer">💼 LinkedIn</a></li>
+        <li class="anim-line"><a href="https://x.com/Tanishqbokade27" target="_blank" rel="noopener noreferrer">🐦 X (Twitter)</a></li>
+        <li class="anim-line"><a href="https://www.reddit.com/user/infinity-27/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button" target="_blank" rel="noopener noreferrer">🌐 Reddit</a></li>
+        <li class="anim-line"><a href="mailto:connect.spyglass405@slmail.me">📧 Email</a></li>
       </ul>
     </section>
 

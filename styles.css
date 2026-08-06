@@ -645,6 +645,41 @@ body.section-active .bg-overlay {
   transition: all 0.3s ease;
 }
 
+.music-player.has-prompt {
+  opacity: 1;
+}
+
+.music-prompt, .music-controls, .music-message {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.music-prompt span, .music-message {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.music-prompt button {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.music-prompt button:hover {
+  background: #fff;
+  color: #000;
+}
+
 .music-player:hover {
   background: rgba(0, 0, 0, 0.6);
   border-color: #ffffff;

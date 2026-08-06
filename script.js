@@ -754,19 +754,60 @@
       player._selectTrack(playlistItems[randomIndex]);
     }
 
-    // ── Autoplay workaround (browser policies) ───────
-    bgMusic.play().catch(() => {});
-    let hasInteracted = false;
-    const startOnInteraction = () => {
-      if (!hasInteracted && bgMusic.paused) {
-        hasInteracted = true;
-        bgMusic.play().catch(() => {});
+    // ── Music Prompt Logic ───────
+    const musicPrompt = document.getElementById('music-prompt');
+    const musicMessage = document.getElementById('music-message');
+    const musicControls = document.getElementById('music-controls');
+    const btnMusicYes = document.getElementById('btn-music-yes');
+    const btnMusicNo = document.getElementById('btn-music-no');
+    const playerContainer = document.getElementById('music-player');
+
+    if (btnMusicYes && btnMusicNo) {
+      // Gentle entry animation on load
+      musicPrompt.style.transition = 'opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.5s, transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.5s';
+      requestAnimationFrame(() => {
+        musicPrompt.style.opacity = '1';
+        musicPrompt.style.transform = 'scale(1)';
+      });
+
+      function swapElements(hideEl, showEl) {
+        hideEl.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        hideEl.style.opacity = '0';
+        hideEl.style.transform = 'translateY(-10px)';
+        
+        setTimeout(() => {
+          hideEl.style.display = 'none';
+          
+          showEl.style.transition = 'none';
+          showEl.style.opacity = '0';
+          showEl.style.transform = 'translateY(10px)';
+          showEl.style.display = 'flex';
+          
+          void showEl.offsetWidth; // Reflow
+          
+          showEl.style.transition = 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+          showEl.style.opacity = '1';
+          showEl.style.transform = 'translateY(0)';
+        }, 300);
       }
-      document.removeEventListener('click',   startOnInteraction);
-      document.removeEventListener('keydown', startOnInteraction);
-    };
-    document.addEventListener('click',   startOnInteraction);
-    document.addEventListener('keydown', startOnInteraction);
+
+      btnMusicYes.addEventListener('click', (e) => {
+        e.stopPropagation();
+        swapElements(musicPrompt, musicControls);
+        setTimeout(() => playerContainer.classList.remove('has-prompt'), 300);
+        bgMusic.play().catch(() => {});
+      });
+
+      btnMusicNo.addEventListener('click', (e) => {
+        e.stopPropagation();
+        swapElements(musicPrompt, musicMessage);
+        
+        setTimeout(() => {
+          swapElements(musicMessage, musicControls);
+          setTimeout(() => playerContainer.classList.remove('has-prompt'), 300);
+        }, 3500); // Wait 3.5s so they can read the message before it fades out
+      });
+    }
 
     // ── Playlist drawer toggle ───────────────────────
     if (playlistBtn && playlistWrapper) {
