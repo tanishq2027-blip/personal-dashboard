@@ -1104,6 +1104,33 @@ body.section-projects .bg-wallpaper {
   transform: scale(1.1);
 }
 
+/* ============================================
+   FLUID CURSOR TRAIL (homepage only)
+   ============================================ */
+.fluid-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 110;
+  /* Above nav, header and music player; below the project window */
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+/* Hidden whenever a section is open */
+body.section-active .fluid-canvas {
+  opacity: 0;
+}
+
+@media (hover: none), (max-width: 600px) {
+  .fluid-canvas {
+    display: none;
+  }
+}
+
 /* Scroll hint under the content panel */
 @keyframes scrollHintBounce {
   0%, 100% {

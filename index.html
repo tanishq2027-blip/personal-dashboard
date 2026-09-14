@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=21" />
 </head>
 <body>
 
@@ -34,6 +34,9 @@
       </svg>
     </h1>
   </header>
+
+  <!-- Fluid cursor trail (homepage only): colorless ink, difference-blended so it inverts the page -->
+  <canvas class="fluid-canvas" id="fluid-canvas" aria-hidden="true"></canvas>
 
   <!-- Clickable background overlay (closes sections on click) -->
   <div class="bg-overlay" id="bg-overlay"></div>
@@ -338,5 +341,6 @@
   </div>
 
   <script src="script.js?v=11"></script>
+  <script src="fluid.js?v=5"></script>
 </body>
 </html>
