@@ -631,17 +631,8 @@
     const handwrite = document.querySelector('.handwrite');
     if (!handwrite) return;
 
+    // Draw once; on phones the CSS shows the finished title instead
     handwrite.classList.add('animate');
-
-    setInterval(() => {
-      // Only loop the animation on mobile screens
-      if (window.innerWidth > 600) return;
-
-      handwrite.classList.remove('animate');
-      // Trigger reflow to restart animation
-      void handwrite.offsetWidth;
-      handwrite.classList.add('animate');
-    }, 10000);
   }
 
   // ── Desktop Nav Glitch Reveal ────────────────────────
@@ -949,6 +940,7 @@
 
     editsPlayer = {
       show() {
+        if (window.innerWidth <= 600) return; // player is hidden on phones
         stage.classList.add('active');
         if (!frame) frame = requestAnimationFrame(sync);
       },

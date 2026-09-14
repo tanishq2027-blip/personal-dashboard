@@ -1546,3 +1546,141 @@ body.section-active .fluid-canvas {
     max-width: 460px;
   }
 }
+
+/* ============================================
+   MOBILE (<= 600px): static, lighter, single column.
+   Only the glitch / scramble text effect is kept.
+   ============================================ */
+.edits-mobile-link {
+  display: none;
+}
+
+@media (max-width: 600px) {
+
+  /* Wallpaper: no blur or scale on a full-screen video (expensive on phones) */
+  .bg-wallpaper,
+  body.section-active .bg-wallpaper,
+  body.section-projects .bg-wallpaper {
+    transform: none;
+    transition: none;
+    filter: brightness(0.75);
+  }
+
+  body.section-active .bg-wallpaper,
+  body.section-projects .bg-wallpaper {
+    filter: brightness(0.35);
+  }
+
+  /* Desktop-only layers */
+  .beat-visualizer,
+  .edits-player,
+  .edits-stage,
+  .scroll-hint,
+  .fluid-canvas {
+    display: none !important;
+  }
+
+  /* Header: show the finished handwriting instead of drawing it */
+  .handwrite {
+    transition: none;
+  }
+
+  .handwrite-text {
+    display: none;
+  }
+
+  .handwrite-filled,
+  .handwrite.animate .handwrite-filled {
+    opacity: 1;
+    animation: none;
+  }
+
+  body.section-active .site-header {
+    transform: none;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Headings: no flicker loop, just a soft glow */
+  .content-section h2 {
+    animation: none;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+    font-size: 1.8rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .content-section .divider {
+    margin: 1.2rem 0;
+  }
+
+  /* Projects nav item sits in the horizontal row like the others */
+  .nav-item.nav-sub,
+  .nav-item.nav-sub.show {
+    animation: none;
+    text-align: left;
+    transform: none;
+    font-size: 1.1rem;
+    padding: 0.5rem 0;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  /* Content panel */
+  .content-panel {
+    height: calc(100dvh - 14rem);
+    transition: opacity 0.3s ease;
+  }
+
+  .content-section p,
+  .content-section ul li {
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .content-section h3 {
+    margin-top: 1.5rem;
+  }
+
+  /* Editing: single column, player removed, Instagram link in its place */
+  #section-editing {
+    max-width: 100%;
+    padding-right: 0;
+  }
+
+  .editing-layout {
+    display: block;
+  }
+
+  .content-section .edits-mobile-link {
+    display: inline-block;
+    margin-top: 1.5rem;
+  }
+
+  /* Projects: one card per row, no hover lift */
+  .projects-grid {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+
+  .content-section .project-card {
+    padding: 1rem;
+    transition: none;
+  }
+
+  .content-section .project-card:hover {
+    transform: none;
+  }
+
+  /* Project window */
+  .project-modal-window {
+    max-height: 80dvh;
+    transition: none;
+  }
+
+  .project-modal-title {
+    font-size: 1.5rem;
+  }
+
+  .project-modal-desc {
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+}
