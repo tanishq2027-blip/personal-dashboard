@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
 
   <!-- Background Video & Audio -->
-  <video autoplay muted playsinline class="bg-wallpaper" id="bg-wallpaper" src="media/live background.mp4"></video>
+  <video autoplay muted playsinline class="bg-wallpaper" id="bg-wallpaper" src="media/compressed video.webm"></video>
   <audio loop id="bg-music" src="media/Metro Boomin, The Weeknd, 21 Savage - Creepin' [Official Instrumental].mp3"></audio>
   
   <div class="beat-visualizer" id="beat-visualizer"></div>
@@ -42,7 +42,7 @@
   <!-- Mouse-Following Hoverboard -->
   <div class="hoverboard" id="hoverboard">
     <div class="hoverboard-inner" id="hoverboard-inner">
-      <video autoplay loop muted playsinline class="hoverboard-video" id="hoverboard-video" src="media/live background.mp4"></video>
+      <video autoplay loop muted playsinline class="hoverboard-video" id="hoverboard-video" src="media/compressed video.webm"></video>
       <div class="hoverboard-content" id="hoverboard-content"></div>
     </div>
   </div>
@@ -125,6 +125,13 @@
     </div>
   </div>
 
+  <!-- Edits video stage. Lives outside the blend-mode content panel; script pins it over #edits-screen -->
+  <div class="edits-stage" id="edits-stage">
+    <video id="edits-video" controls controlsList="nodownload noremoteplayback" disablePictureInPicture playsinline preload="metadata" oncontextmenu="return false;"></video>
+    <div class="edits-placeholder" id="edits-placeholder">Select an edit to play</div>
+    <div class="edits-watermark">Compressed preview &middot; full quality on Instagram</div>
+  </div>
+
   <!-- Vertical Navigation -->
   <nav class="main-nav" id="main-nav">
     <div class="nav-indicator" id="nav-indicator"></div>
@@ -173,23 +180,34 @@
       <h2 class="anim-line">Editing</h2>
       <div class="divider anim-line"></div>
       
-      <p class="anim-line">
-        Editing has always come naturally to me. It's where ideas become experiences. I enjoy shaping raw footage into stories that feel cinematic, immersive, and intentional, with an emphasis on color, pacing, and composition. For me, editing isn't just a skill, it's how I naturally think and create.
-      </p>
-      
-      <h3 class="anim-line">Tool</h3>
-      <ul>
-        <li class="anim-line">DaVinci Resolve</li>
-      </ul>
-      
-      <h3 class="anim-line">Focus Areas</h3>
-      <ul>
-        <li class="anim-line">Cinematic color grading</li>
-        <li class="anim-line">Story-driven video editing</li>
-        <li class="anim-line">Film-inspired visual aesthetics</li>
-        <li class="anim-line">Short-form and long-form content</li>
-        <li class="anim-line">Sound and visual rhythm</li>
-      </ul>
+      <div class="editing-layout">
+        <div class="editing-text">
+          <p class="anim-line">
+            Editing has always come naturally to me. It's where ideas become experiences. I enjoy shaping raw footage into stories that feel cinematic, immersive, and intentional, with an emphasis on color, pacing, and composition. For me, editing isn't just a skill, it's how I naturally think and create.
+          </p>
+
+          <h3 class="anim-line">Tool</h3>
+          <ul>
+            <li class="anim-line">DaVinci Resolve</li>
+          </ul>
+
+          <h3 class="anim-line">Focus Areas</h3>
+          <ul>
+            <li class="anim-line">Cinematic color grading</li>
+            <li class="anim-line">Story-driven video editing</li>
+            <li class="anim-line">Film-inspired visual aesthetics</li>
+            <li class="anim-line">Short-form and long-form content</li>
+            <li class="anim-line">Sound and visual rhythm</li>
+          </ul>
+        </div>
+
+        <aside class="edits-player" id="edits-player">
+          <h3 class="anim-line">Watch My Edits</h3>
+          <div class="edits-screen" id="edits-screen"></div>
+          <ul class="edits-list" id="edits-list"></ul>
+          <a class="edits-more anim-line" href="https://www.instagram.com/cine_ishq?igsh=dGlibXluN2hieWxu" target="_blank" rel="noopener noreferrer">More</a>
+        </aside>
+      </div>
     </section>
 
     <!-- CODING -->
@@ -271,6 +289,6 @@
 
   </div>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=8"></script>
 </body>
 </html>

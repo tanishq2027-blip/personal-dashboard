@@ -7,6 +7,15 @@
   'use strict';
 
   // ── Config ──────────────────────────────────────────
+  // Edits shown in the Editing section. Drop video files into media/edits/
+  // and list them here. `title` is the label, `src` the file path.
+  // Optional `poster` shows a still before playback.
+  const EDITS = [
+    { title: 'Catwoman', src: 'media/edits/catwoman edit final.mp4' },
+    { title: 'Jennie Eyes', src: 'media/edits/jennei eyes edit final.mp4' },
+    { title: 'Sadie Sink', src: 'media/edits/saddie sink lat lag gyi edit.mp4' },
+  ];
+
 
   // ── DOM refs ────────────────────────────────────────
   const body = document.body;
@@ -19,6 +28,7 @@
   const sections = document.querySelectorAll('.content-section');
 
   let activeSection = null;
+  let editsPlayer = null; // set by initEditsPlayer()
 
 
   // ── Sliding indicator ───────────────────────────────
@@ -168,6 +178,11 @@
     activeSection = sectionId;
     body.classList.add('section-active');
 
+    // Edits video stage only shows with the Editing section
+    if (editsPlayer) {
+      if (sectionId === 'editing') editsPlayer.show(); else editsPlayer.hide();
+    }
+
     // Mark selected nav item
     navItems.forEach((item) => {
       item.classList.toggle('selected', item.dataset.section === sectionId);
@@ -203,6 +218,7 @@
   function closeSection() {
     activeSection = null;
     body.classList.remove('section-active');
+    if (editsPlayer) editsPlayer.hide();
     hideIndicator();
 
     const hoverboard = document.getElementById('hoverboard');
@@ -693,7 +709,7 @@
       targetY = e.clientY;
 
       // Only activate hoverboard when directly hovering over the text content itself
-      if (activeSection && e.target.closest('.content-section')) {
+      if (activeSection && e.target.closest('.content-section') && !e.target.closest('.edits-player')) {
         if (!isTracking) {
           isTracking = true;
           mouseX = targetX;
@@ -840,6 +856,98 @@
     }
   }
 
+  // ── Edits Player (Editing section) ──────────────────
+  // The content panel uses mix-blend-mode: difference, which would invert a
+  // video's colours. So the <video> lives in a fixed stage outside the panel
+  // and is pinned over the #edits-screen placeholder every frame.
+  function initEditsPlayer() {
+    const screen = document.getElementById('edits-screen');
+    const list = document.getElementById('edits-list');
+    const stage = document.getElementById('edits-stage');
+    const video = document.getElementById('edits-video');
+    const bgMusic = document.getElementById('bg-music');
+    if (!screen || !list || !stage || !video) return;
+
+    // ── Build the list ───────────────────────────────
+    if (EDITS.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = 'No edits uploaded yet';
+      list.appendChild(li);
+    }
+    EDITS.forEach((edit) => {
+      const li = document.createElement('li');
+      li.textContent = edit.title;
+      li.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectEdit(edit, li);
+      });
+      list.appendChild(li);
+    });
+
+    function selectEdit(edit, li) {
+      list.querySelectorAll('li').forEach((el) => el.classList.toggle('active', el === li));
+      video.src = edit.src;
+      if (edit.poster) video.poster = edit.poster; else video.removeAttribute('poster');
+      stage.classList.add('has-video');
+      video.play().catch(() => {});
+    }
+
+    // ── Pause background music while an edit plays ───
+    let musicWasPlaying = false;
+    video.addEventListener('play', () => {
+      if (bgMusic && !bgMusic.paused) {
+        musicWasPlaying = true;
+        bgMusic.pause();
+      }
+    });
+    const resumeMusic = () => {
+      if (musicWasPlaying && bgMusic) {
+        musicWasPlaying = false;
+        bgMusic.play().catch(() => {});
+      }
+    };
+    video.addEventListener('pause', resumeMusic);
+    video.addEventListener('ended', resumeMusic);
+
+    // ── Pin the stage over the placeholder ───────────
+    let frame = null;
+    function sync() {
+      frame = null;
+      if (activeSection !== 'editing') return;
+
+      const r = screen.getBoundingClientRect();
+      const p = contentPanel.getBoundingClientRect();
+      // Clip to the part of the panel that is on screen (panel scrolls)
+      const visTop = Math.max(p.top, 0);
+      const visBottom = Math.min(p.bottom, window.innerHeight);
+      const clipTop = Math.max(0, visTop - r.top);
+      const clipBottom = Math.max(0, r.bottom - visBottom);
+
+      stage.style.transform = `translate3d(${r.left}px, ${r.top}px, 0)`;
+      stage.style.width = `${r.width}px`;
+      stage.style.height = `${r.height}px`;
+      stage.style.clipPath = `inset(${clipTop}px 0 ${clipBottom}px 0)`;
+
+      frame = requestAnimationFrame(sync);
+    }
+
+    editsPlayer = {
+      show() {
+        stage.classList.add('active');
+        if (!frame) frame = requestAnimationFrame(sync);
+      },
+      hide() {
+        stage.classList.remove('active');
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = null;
+        }
+        video.pause();
+      },
+    };
+  }
+
   // ── Initialize ──────────────────────────────────────
   function init() {
     initEvents();
@@ -848,6 +956,7 @@
     initNavGlitch();
     initHoverboard();
     initMusicPlayer();
+    initEditsPlayer();
   }
 
   // Wait for DOM
