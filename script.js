@@ -29,6 +29,8 @@
 
   let activeSection = null;
   let editsPlayer = null; // set by initEditsPlayer()
+  let projectModal = null; // set by initProjects()
+  let scrollHint = null; // set by initScrollHint()
 
 
   // ── Sliding indicator ───────────────────────────────
@@ -177,6 +179,15 @@
 
     activeSection = sectionId;
     body.classList.add('section-active');
+    if (scrollHint) scrollHint.refresh();
+    [...body.classList].forEach((c) => { if (c.startsWith('section-') && c !== 'section-active') body.classList.remove(c); });
+    body.classList.add(`section-${sectionId}`);
+    if (projectModal) projectModal.close();
+
+    // Nav sub-items show only while their parent (or they themselves) are open
+    document.querySelectorAll('.nav-sub').forEach((sub) => {
+      sub.classList.toggle('show', sectionId === sub.dataset.parent || sectionId === sub.dataset.section);
+    });
 
     // Edits video stage only shows with the Editing section
     if (editsPlayer) {
@@ -218,7 +229,10 @@
   function closeSection() {
     activeSection = null;
     body.classList.remove('section-active');
+    [...body.classList].forEach((c) => { if (c.startsWith('section-')) body.classList.remove(c); });
+    if (projectModal) projectModal.close();
     if (editsPlayer) editsPlayer.hide();
+    if (scrollHint) scrollHint.update();
     hideIndicator();
 
     const hoverboard = document.getElementById('hoverboard');
@@ -234,6 +248,7 @@
     navItems.forEach((item) => {
       item.classList.remove('selected');
     });
+    document.querySelectorAll('.nav-sub').forEach((sub) => sub.classList.remove('show'));
 
     sections.forEach((sec) => {
       sec.classList.remove('visible');
@@ -709,7 +724,7 @@
       targetY = e.clientY;
 
       // Only activate hoverboard when directly hovering over the text content itself
-      if (activeSection && e.target.closest('.content-section') && !e.target.closest('.edits-player')) {
+      if (activeSection && e.target.closest('.content-section') && !e.target.closest('.edits-player, .projects-grid')) {
         if (!isTracking) {
           isTracking = true;
           mouseX = targetX;
@@ -948,6 +963,108 @@
     };
   }
 
+  // ── Scroll hint: visible while the open section overflows the panel ──
+  function initScrollHint() {
+    const hint = document.getElementById('scroll-hint');
+    if (!hint || !contentPanel) return;
+
+    function update() {
+      const remaining = contentPanel.scrollHeight - contentPanel.clientHeight - contentPanel.scrollTop;
+      hint.classList.toggle('show', !!activeSection && remaining > 24);
+    }
+
+    // Content is swapped and animated on open, so re-measure a few times
+    function refresh() {
+      contentPanel.scrollTop = 0;
+      requestAnimationFrame(update);
+      setTimeout(update, 400);
+      setTimeout(update, 1200);
+    }
+
+    contentPanel.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    hint.addEventListener('click', (e) => {
+      e.stopPropagation();
+      contentPanel.scrollBy({ top: contentPanel.clientHeight * 0.7, behavior: 'smooth' });
+    });
+
+    scrollHint = { update, refresh };
+  }
+
+  // ── Projects: card click opens the detail window ────
+  function initProjects() {
+    const cards = document.querySelectorAll('.content-panel .project-card');
+    const modal = document.getElementById('project-modal');
+    if (!cards.length || !modal) return;
+
+    const titleEl = modal.querySelector('.project-modal-title');
+    const descEl = modal.querySelector('.project-modal-desc');
+    const tagsEl = modal.querySelector('.project-modal-tags');
+    const linkEl = modal.querySelector('.project-modal-link');
+    const closeBtn = document.getElementById('project-modal-close');
+    let isOpen = false;
+
+    function openModal(card) {
+      titleEl.textContent = card.querySelector('.project-title').textContent;
+      descEl.textContent = card.querySelector('.project-desc').textContent;
+
+      tagsEl.textContent = '';
+      card.querySelector('.project-tags').textContent.split('\u00b7').forEach((t) => {
+        const tag = t.trim();
+        if (!tag) return;
+        const span = document.createElement('span');
+        span.textContent = tag;
+        tagsEl.appendChild(span);
+      });
+
+      if (card.dataset.url) {
+        linkEl.href = card.dataset.url;
+        linkEl.textContent = card.dataset.linkLabel || 'Open';
+        linkEl.hidden = false;
+      } else {
+        linkEl.removeAttribute('href');
+        linkEl.hidden = true;
+      }
+
+      modal.classList.add('open');
+      isOpen = true;
+      closeBtn.focus();
+    }
+
+    function closeModal() {
+      if (!isOpen) return;
+      modal.classList.remove('open');
+      isOpen = false;
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openModal(card);
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openModal(card);
+        }
+      });
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    // Capture phase so Escape closes the window before it closes the section
+    document.addEventListener('keydown', (e) => {
+      if (isOpen && e.key === 'Escape') {
+        e.stopPropagation();
+        closeModal();
+      }
+    }, true);
+
+    projectModal = { close: closeModal };
+  }
+
   // ── Initialize ──────────────────────────────────────
   function init() {
     initEvents();
@@ -957,6 +1074,8 @@
     initHoverboard();
     initMusicPlayer();
     initEditsPlayer();
+    initProjects();
+    initScrollHint();
   }
 
   // Wait for DOM

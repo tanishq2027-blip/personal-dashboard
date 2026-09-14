@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
 
@@ -132,12 +132,32 @@
     <div class="edits-watermark">Compressed preview &middot; full quality on Instagram</div>
   </div>
 
+  <!-- Project detail window (outside the blend-mode panel so the glass backdrop works) -->
+  <div class="project-modal" id="project-modal">
+    <div class="project-modal-window" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+      <button class="project-modal-close" id="project-modal-close" aria-label="Close">&times;</button>
+      <span class="project-modal-kicker">Project</span>
+      <h2 class="project-modal-title" id="project-modal-title"></h2>
+      <p class="project-modal-desc"></p>
+      <div class="project-modal-tags"></div>
+      <a class="project-modal-link" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </div>
+
+  <!-- Scroll hint: shows under the content panel when the open section overflows -->
+  <button class="scroll-hint" id="scroll-hint" aria-label="Scroll down">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 9l6 6 6-6"/>
+    </svg>
+  </button>
+
   <!-- Vertical Navigation -->
   <nav class="main-nav" id="main-nav">
     <div class="nav-indicator" id="nav-indicator"></div>
     <button class="nav-item" data-section="about-me">About Me</button>
     <button class="nav-item" data-section="editing">Editing</button>
     <button class="nav-item" data-section="coding">Vibe Coding</button>
+    <button class="nav-item nav-sub" data-section="projects" data-parent="coding">Projects</button>
     <button class="nav-item" data-section="socials">Socials</button>
     <button class="nav-item" data-section="hobbies">Hobbies</button>
   </nav>
@@ -149,29 +169,31 @@
     <section class="content-section active" id="section-about-me">
       <h2 class="anim-line">About Me</h2>
       <div class="divider anim-line"></div>
-      
+
       <p class="anim-line">Every project begins with curiosity.</p>
-      
+
       <p class="anim-line">Mine began with a simple question: <em>What can I create with the tools I have today?</em></p>
-      
+
       <p class="anim-line">That question became an obsession. It led me from editing cinematic stories frame by frame to building servers that quietly power my digital world, from crafting immersive home theater experiences to designing software that feels as good as it functions.</p>
-      
+
       <p class="anim-line">I don't chase trends. I chase ideas worth building.</p>
-      
+
       <p class="anim-line">For me, technology isn't just hardware and code. It's a medium for creativity. Every line of code, every visual, every system, and every detail is another opportunity to create something intentional, beautiful, and lasting.</p>
-      
+
       <p class="anim-line">My name is <strong>Tanishq</strong>. You can call me <strong>Ishq</strong>.</p>
-      
-      <p class="anim-line">This is my journey.</p>
-      
+
+      <p class="anim-line">I'm <strong>19 years old</strong>, currently studying <strong>Computer Science and Engineering with a specialization in Data Science (CSE-DS)</strong> at <strong>NIAT &times; ADYPU</strong>. My skills span <strong>HTML, CSS, Python, Claude Code, ChatGPT, Gemini, and prompt engineering</strong>. I'm constantly experimenting with new tools, ideas, and ways to turn curiosity into something real.</p>
+
       <p class="anim-line" style="margin-top: 2rem;">
+        This is my journey.<br>
         Still learning.<br>
         Still building.<br>
         Still exploring.
       </p>
-      
+
       <p class="anim-line" style="margin-top: 2rem; color: rgba(255, 255, 255, 0.6); font-style: italic;">
-        and yk- C'est la vie, as they say. <strong style="color: #fff;">L-O-V-E</strong>, evidently.
+        And yk, C'est la vie, as they say.<br>
+        <strong style="color: #fff;">L-O-V-E</strong>
       </p>
     </section>
 
@@ -238,6 +260,32 @@
       </ul>
     </section>
 
+    <!-- PROJECTS (sub-page of Vibe Coding) -->
+    <section class="content-section" id="section-projects">
+      <h2 class="anim-line">Projects</h2>
+      <div class="divider anim-line"></div>
+
+      <p class="anim-line">Things I've vibe-coded into existence. Each one started as a late-night idea.</p>
+
+      <div class="projects-grid">
+        <div class="project-card anim-line" role="button" tabindex="0" data-url="https://thealphadesk.in" data-link-label="Visit thealphadesk.in">
+          <span class="project-title">The Alpha Desk</span>
+          <span class="project-desc">A finance website built around a disciplined equity research method: stock deep-dives, quality checks, and clear buy-or-skip verdicts.</span>
+          <span class="project-tags">Finance &middot; Equity Research &middot; Website</span>
+        </div>
+        <div class="project-card anim-line" role="button" tabindex="0" data-url="https://github.com/tanishq2027-blip/personal-dashboard" data-link-label="View on GitHub">
+          <span class="project-title">Personal Dashboard</span>
+          <span class="project-desc">The site you're on right now. A cinematic portfolio with a live video wallpaper, a beat-synced music player, an edits showcase, and a loupe that follows your cursor.</span>
+          <span class="project-tags">HTML &middot; CSS &middot; JavaScript</span>
+        </div>
+        <div class="project-card anim-line" role="button" tabindex="0">
+          <span class="project-title">Home Server</span>
+          <span class="project-desc">An old PC turned into a homelab that quietly runs the house: automatic photo backup from every phone, a Netflix-style movie server, home automation, scheduled file backups, a NAS shared over the local network, and more.</span>
+          <span class="project-tags">Self-hosted &middot; Homelab &middot; Not a website</span>
+        </div>
+      </div>
+    </section>
+
     <!-- SOCIALS -->
     <section class="content-section" id="section-socials">
       <h2 class="anim-line">Socials</h2>
@@ -289,6 +337,6 @@
 
   </div>
 
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>
